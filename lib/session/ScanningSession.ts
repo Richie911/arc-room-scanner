@@ -293,10 +293,31 @@ export class ScanningSession {
    * Serialize session to JSON for storage
    */
   public toJSON(): SavedSession {
+    let finalRoom: RoomGeometry | undefined = undefined;
+
+    if (this.phase === 'complete') {
+      const stitchedRoom = this.buildRoomModel();
+      finalRoom = {
+        dimensions: stitchedRoom.dimensions,
+        walls: stitchedRoom.walls,
+        floor: {
+          position: { x: 0, y: 0, z: 0 },
+          width: stitchedRoom.dimensions.width,
+          depth: stitchedRoom.dimensions.depth,
+        },
+        ceiling: {
+          position: { x: 0, y: stitchedRoom.dimensions.height, z: 0 },
+          width: stitchedRoom.dimensions.width,
+          depth: stitchedRoom.dimensions.depth,
+        },
+        objects: stitchedRoom.objects,
+      };
+    }
+
     return {
       metadata: this.getMetadata(),
       wallScans: this.getCompletedWalls(),
-      finalRoom: this.phase === 'complete' ? (this.buildRoomModel() as unknown as RoomGeometry) : undefined,
+      finalRoom,
     };
   }
 
